@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin // Encore Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="canvas-page">
+    <header class="top-nav">
+      <a href="index.html" class="brand-mark" aria-label="Back to Portfolio">
+        <span class="brand-squares" aria-hidden="true"></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Admin navigation">
+        <a href="index.html">Portfolio</a>
+        <button id="admin-logout-btn" class="nav-btn" type="button" hidden>Lock</button>
+      </nav>
+    </header>
+
+    <section id="admin-gate" class="gate-wrap">
+      <div class="gate-panel">
+        <h1 class="pixel-subhead">ADMIN ACCESS</h1>
+        <p class="gate-sub">Sign in to inspect visitor history, devices, and notes.</p>
+        <form id="admin-auth-form" class="gate-form">
+          <label for="admin-pass" class="sr-only">Passcode</label>
+          <input
+            id="admin-pass"
+            type="password"
+            class="text-field"
+            placeholder="Passcode"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-solid">Continue</button>
+        </form>
+        <p id="admin-err" class="err-line" hidden>Incorrect passcode.</p>
+      </div>
+    </section>
+
+    <main id="admin-board" class="board-wrap" hidden>
+      <div class="board-head">
+        <h1 class="pixel-subhead">VISITOR &amp; DEVICE LOGS</h1>
+        <div class="board-actions">
+          <input
+            id="filter-box"
+            type="search"
+            class="text-field text-field--sm"
+            placeholder="Filter device, OS, IP..."
+          />
+          <button id="snap-btn" class="btn-solid btn-solid--sm" type="button">+ Log Device</button>
+          <button id="csv-btn" class="btn-outline btn-outline--sm" type="button">Export CSV</button>
+          <button id="clear-btn" class="btn-outline btn-outline--sm" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-box">
+          <span class="metric-lbl">TOTAL VISITS</span>
+          <strong class="metric-val" id="m-visits">0</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl">UNIQUE DEVICES</span>
+          <strong class="metric-val" id="m-devices">0</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl">PINNED NOTES</span>
+          <strong class="metric-val" id="m-notes">0</strong>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>TIME VISITED (IST)</th>
+              <th>DEVICE &amp; OS</th>
+              <th>BROWSER / SCREEN</th>
+              <th>IP / CITY</th>
+              <th>DEVICE ID &amp; VISITS</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr>
+              <td colspan="6" class="empty-td">No visits logged yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notes-card">
+        <div class="section-top">
+          <h2 class="section-title">NOTES</h2>
+          <span class="section-tag">LOCAL</span>
+        </div>
+        <form id="note-form" class="note-form">
+          <input
+            id="note-input"
+            type="text"
+            class="text-field"
+            placeholder="Add a quick note..."
+            maxlength="140"
+            required
+          />
+          <button type="submit" class="btn-solid btn-solid--sm">Save Note</button>
+        </form>
+        <ul id="notes-list" class="notes-list"></ul>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Encore Admin • v4</span>
+      <a href="index.html" class="tiny-admin">home</a>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
