@@ -2,11 +2,15 @@ const KEYS = {
   LOGS: "encore_v4_visit_logs",
   DEVICE_ID: "encore_v4_device_id",
   DEVICE_VISITS: "encore_v4_device_visits",
-  NOTES: "encore_v4_admin_notes"
+  NOTES: "encore_v4_admin_notes",
+  UNIQUE_COUNTED: "encore_v5_unique_counted",
+  UNIQUE_CACHE: "encore_v5_unique_count_cache"
 };
 
 const GH_USER = "Encorethegoat";
 const EXPECTED_CODE = "encore123";
+const COUNTER_NAMESPACE = "encorethegoat-portfolio";
+const COUNTER_KEY = "unique-viewers";
 
 function formatIST(date = new Date()) {
   return new Intl.DateTimeFormat("en-IN", {
@@ -101,14 +105,51 @@ function writeNotes(items) {
   localStorage.setItem(KEYS.NOTES, JSON.stringify(items));
 }
 
+function getLocalUniqueDeviceCount() {
+  const logs = readLogs();
+  const uniqueDevices = new Set(logs.map((x) => x.deviceId).filter(Boolean));
+  uniqueDevices.add(getDeviceId());
+  return uniqueDevices.size;
+}
+
+async function syncUniqueViewerCount() {
+  const countEl = document.getElementById("visit-count");
+  if (!countEl) return;
+
+  const alreadyCounted = localStorage.getItem(KEYS.UNIQUE_COUNTED) === "1";
+  const cached = localStorage.getItem(KEYS.UNIQUE_CACHE);
+  if (cached) {
+    countEl.textContent = cached;
+  }
+
+  const baseUrl = `https://api.counterapi.dev/v1/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(COUNTER_KEY)}`;
+  const endpoint = alreadyCounted ? `${baseUrl}/` : `${baseUrl}/up`;
+
+  try {
+    const res = await fetch(endpoint, { cache: "no-store" });
+    if (!res.ok) throw new Error("Counter API unavailable");
+    const data = await res.json();
+    if (typeof data.count === "number") {
+      if (!alreadyCounted) {
+        localStorage.setItem(KEYS.UNIQUE_COUNTED, "1");
+      }
+      localStorage.setItem(KEYS.UNIQUE_CACHE, String(data.count));
+      countEl.textContent = String(data.count);
+      return;
+    }
+  } catch (_) {
+    // Offline or blocked fallback: unique devices only (never increments on same-device reload)
+  }
+
+  const fallback = cached ? Number(cached) : getLocalUniqueDeviceCount();
+  countEl.textContent = String(Math.max(1, fallback));
+}
+
 async function recordVisit(label = "") {
   const deviceId = getDeviceId();
   const prev = Number(localStorage.getItem(KEYS.DEVICE_VISITS) || "0");
   const next = prev + 1;
   localStorage.setItem(KEYS.DEVICE_VISITS, String(next));
-
-  const countEl = document.getElementById("visit-count");
-  if (countEl) countEl.textContent = String(next);
 
   const dev = detectDevice();
   const loc = await fetchLocation();
@@ -303,7 +344,13 @@ function initAdminPage() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const isAdminPage = Boolean(document.getElementById("admin-auth-form"));
+  if (isAdminPage) {
+    initAdminPage();
+    return;
+  }
+
   loadGitHubStats();
+  await syncUniqueViewerCount();
   await recordVisit("");
-  initAdminPage();
 });
