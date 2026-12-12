@@ -149,17 +149,6 @@ async function loadGitHubStats() {
   }
 }
 
-function initScanlineToggle() {
-  const img = document.getElementById("hero-gh-pfp");
-  const btn = document.getElementById("scanline-toggle-btn");
-  if (!img || !btn) return;
-
-  btn.addEventListener("click", () => {
-    const active = img.classList.toggle("is-scanline");
-    btn.textContent = active ? "SCANLINE: ON" : "SCANLINE: OFF";
-  });
-}
-
 function renderAdminBoard() {
   const logs = readLogs();
   const notes = readNotes();
@@ -290,8 +279,7 @@ function initAdminPage() {
     ]);
     const csv = [header, ...body]
       .map((line) => line.map((c) => `"${String(c ?? "").replaceAll('"', '""')}"`).join(","))
-      .join("
-");
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -315,7 +303,6 @@ function initAdminPage() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initScanlineToggle();
   loadGitHubStats();
   await recordVisit("");
   initAdminPage();
